@@ -8,18 +8,8 @@ public class MyDate {
     public static final String ERR_INVALID_DATE = "Invalid date";
 
     public enum Months {
-        JANUARY(1),
-        FEBRUARY(2),
-        MARCH(3),
-        APRIL(4),
-        MAY(5),
-        JUNE(6),
-        JULY(7),
-        AUGUST(8),
-        SEPTEMBER(9),
-        OCTOBER(10),
-        NOVEMBER(11),
-        DECEMBER(12);
+        JANUARY(1), FEBRUARY(2), MARCH(3), APRIL(4), MAY(5), JUNE(6),
+        JULY(7), AUGUST(8), SEPTEMBER(9), OCTOBER(10), NOVEMBER(11), DECEMBER(12);
 
         public final int monthNumber;
 
@@ -27,11 +17,99 @@ public class MyDate {
             this.monthNumber = monthNumber;
         }
 
-        public static Months toMonth( int monthNumber ) {
-            for (Months m : values())
+        public static Months toMonth(int monthNumber) {
+            for (Months m : values()) {
                 if (m.monthNumber == monthNumber)
                     return m;
+            }
             return null;
         }
+    }
+
+    private int day;
+    private Months month;
+    private int year;
+
+    public MyDate() {
+        this.day = 1;
+        this.month = Months.JANUARY;
+        this.year = 2000;
+    }
+
+    public MyDate(int day, Months month, int year) {
+        if (month == null) {
+            throw new IllegalArgumentException(ERR_INVALID_MONTH);
+        }
+        if (!isValidDay(day, month, year)) {
+            throw new IllegalArgumentException(ERR_INVALID_DATE);
+        }
+        this.day = day;
+        this.month = month;
+        this.year = year;
+    }
+
+    public int getDay() {
+        return day;
+    }
+
+    public Months getMonth() {
+        return month;
+    }
+
+    public int getYear() {
+        return year;
+    }
+
+    public void setDay(int day) {
+        if (!isValidDay(day, this.month, this.year)) {
+            throw new IllegalArgumentException(ERR_INVALID_DAY);
+        }
+        this.day = day;
+    }
+
+    public void setMonth(Months month) {
+        if (month == null || !isValidDay(this.day, month, this.year)) {
+            throw new IllegalArgumentException(ERR_INVALID_MONTH);
+        }
+        this.month = month;
+    }
+
+    public void setYear(int year) {
+        if (!isValidDay(this.day, this.month, year)) {
+            throw new IllegalArgumentException(ERR_INVALID_YEAR);
+        }
+        this.year = year;
+    }
+
+    private boolean isValidDay(int day, Months month, int year) {
+        if (month == null) return false;
+        if (day < 1 || day > 31) return false;
+        return day <= getMaxDays(month, year);
+    }
+
+    private int getMaxDays(Months month, int year) {
+        switch (month) {
+            case JANUARY:
+            case MARCH:
+            case MAY:
+            case JULY:
+            case AUGUST:
+            case OCTOBER:
+            case DECEMBER:
+                return 31;
+            case APRIL:
+            case JUNE:
+            case SEPTEMBER:
+            case NOVEMBER:
+                return 30;
+            case FEBRUARY:
+                return isLeapYear(year) ? 29 : 28;
+            default:
+                return 0;
+        }
+    }
+
+    private boolean isLeapYear(int year) {
+        return (year % 4 == 0 && year % 100 != 0) || (year % 400 == 0);
     }
 }
